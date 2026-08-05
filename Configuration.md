@@ -315,7 +315,14 @@ batch_size = 128
 precision = 16
 warmup_runs = 2
 minimum_samples = 5
+color_flow_ids = ["1"]
 ```
+
+With both benchmark selector lists empty, LC profiling infers the stored
+layout's deterministic hot workload. Explicit subsets and selected-axis lists
+override that default; a complete summed-axis list is normalized to equivalent
+omission. A valid shape outside the optimized layout emits at most one pre-loop
+warning per loaded process.
 
 See [Runtime and Selectors](Runtime-and-Selectors) for evaluation and profiling
 semantics.

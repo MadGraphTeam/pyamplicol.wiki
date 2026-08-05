@@ -275,6 +275,7 @@ config = BenchmarkConfig(
     precision=16,
     warmup_runs=2,
     minimum_samples=5,
+    color_flow_ids=("1",),
 )
 
 result = BenchmarkRunner(config).run(runtime, points=points)

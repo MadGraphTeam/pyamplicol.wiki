@@ -199,6 +199,7 @@ pyamplicol profile artifacts/pp_zjj \
   --momenta data/pp_zjj_momenta.json \
   --target-runtime 1.0 \
   --batch-size 128 \
+  --color-flow 1 \
   --precision 16
 ```
 
@@ -206,7 +207,10 @@ It calibrates repetitions, keeps at least the requested independent sample
 count, and reports uncertainty. `Ctrl-C` during sampling preserves completed
 blocks and prints a result marked partial. See
 [Profiling and Benchmarking](Profiling-and-Benchmarking) for metric meanings
-and selector-aware profiling.
+and selector-aware profiling. If both profile selector axes are omitted, the
+stored LC layout supplies a deterministic optimized selector; explicit
+non-hot shapes are retained and produce at most one pre-loop warning per
+loaded process.
 
 ## Models
 

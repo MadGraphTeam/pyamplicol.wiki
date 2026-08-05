@@ -305,6 +305,49 @@ while omitting the required selector asks for a broader sum. Use
 `evaluate_resolved()` and higher precision are diagnostic/exact paths rather
 than that benchmarked execution unit.
 
+### Omitted selectors and requesting every entry
+
+The meaning of omission depends on the operation:
+
+- `Runtime.evaluate(momenta)` omits both axes and therefore sums every retained
+  physical helicity and color flow: it is the complete matrix element.
+- Profiling with both selector lists empty asks pyAmpliCol to choose the stored
+  layout's deterministic hot workload described above.
+- A complete explicit list on the layout's summed axis is equivalent to
+  omission and still permits the optimized selector to be inferred. A subset
+  on that axis is preserved and prevents inference.
+- An explicit list on the layout's selected axis is always intentional. A
+  complete list there requests the broader all-entry workload rather than
+  being replaced by one inferred selector.
+
+There is deliberately no magic `all` selector token. To profile every member
+of an axis explicitly, pass the complete stable-ID tuple exposed by process
+metadata. For example, either of these requests the all-helicity/all-flow LC
+total while making the intent unambiguous to the profiler:
+
+```python
+from pyamplicol import BenchmarkConfig, BenchmarkRunner
+
+# Natural explicit-all spelling for a topology-replay artifact.
+topology_all = BenchmarkRunner(
+    BenchmarkConfig(color_flow_ids=runtime.physics.color_ids)
+).run(runtime, points=momenta)
+
+# Natural explicit-all spelling for an all-flow-union artifact.
+union_all = BenchmarkRunner(
+    BenchmarkConfig(helicity_ids=runtime.physics.helicity_ids)
+).run(runtime, points=momenta)
+```
+
+Those are valid broader workloads and consequently emit the non-hot warning.
+For CLI profiling, read the stable IDs from `pyamplicol inspect` and repeat the
+option once per entry, for example
+`--color-flow FLOW_1 --color-flow FLOW_2 ...` or
+`--helicity HELICITY_1 --helicity HELICITY_2 ...`. Color-flow one-based
+ordinals may be repeated instead of stable flow IDs. Supplying complete lists
+on both axes is also valid, but redundant. The complete list on the selected
+axis is the part that makes the all-entry profiling intent explicit.
+
 ## One selector per point
 
 Complete-coverage artifacts may mix selectors inside one batch:
@@ -360,8 +403,17 @@ pyamplicol profile artifacts/pp_zjj \
   --momenta data/pp_zjj_momenta.json \
   --target-runtime 1.0 \
   --batch-size 128 \
+  --color-flow 1 \
   --precision 16
 ```
+
+If both profiling selector axes are omitted, pyAmpliCol derives one
+deterministic selector matching the stored hot layout. Explicit subsets and
+selected-axis lists are preserved; a complete summed-axis list is normalized
+to equivalent omission as described above. A valid non-hot profile instead
+emits at most one pre-loop warning per loaded process. This profiling
+convenience does not change the complete-matrix-element default of
+`Runtime.evaluate()`.
 
 The headline wall time is sampled independently of the paired native
 attribution pass. `evaluator total` is a minimally instrumented complete

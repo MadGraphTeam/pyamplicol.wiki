@@ -25,6 +25,7 @@ pyamplicol profile artifacts/pp_zjj \
   --momenta data/pp_zjj_momenta.json \
   --target-runtime 1.0 \
   --batch-size 128 \
+  --color-flow 1 \
   --precision 16
 ```
 
@@ -129,10 +130,24 @@ For LC, match the flow layout to the workload:
 | One selected flow, all helicities | Default `topology-replay` |
 | All flows, one selected helicity | `all-flow-union` |
 
-Profiling every flow of a topology-replay artifact with one selected helicity
-emits a recommendation to generate the union layout. This is a performance
-recommendation, not a correctness failure; both layouts preserve complete
-physical flow and helicity coverage.
+When both profiling selector axes are omitted, pyAmpliCol chooses a
+deterministic hot workload for the stored layout: one computed flow for
+`topology-replay`, or one computed nonzero helicity for `all-flow-union`.
+Explicit subsets and selected-axis lists are preserved; a complete summed-axis
+list is normalized to equivalent omission. Any valid explicit shape outside
+the stored layout's optimized workload emits at most one warning per loaded
+process, before timing begins. This is a performance warning, not a correctness
+failure; both layouts preserve complete physical flow and helicity coverage.
+Ordinary unqualified evaluation still returns the complete matrix element.
+
+There is no `all` selector shorthand. A complete list on the layout's summed
+axis is equivalent to omission and still permits hot-selector inference; a
+complete list on its selected axis explicitly requests the broader all-entry
+workload. Repeat `--color-flow` or `--helicity` for the complete stable-ID list
+shown by `inspect`; in Python, pass `runtime.physics.color_ids` or
+`runtime.physics.helicity_ids`. See
+[Runtime and Selectors](Runtime-and-Selectors#omitted-selectors-and-requesting-every-entry)
+for complete examples.
 
 NLC/full artifacts have contracted color and reject flow selectors.
 
@@ -219,6 +234,7 @@ runner = BenchmarkRunner(
         precision=16,
         warmup_runs=2,
         minimum_samples=5,
+        color_flow_ids=("1",),
     )
 )
 result = runner.run(runtime, points=momenta)

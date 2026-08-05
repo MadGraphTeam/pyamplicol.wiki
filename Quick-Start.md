@@ -128,7 +128,7 @@ The direct equivalent is:
 pyamplicol profile artifacts/pp_zjj \
   --process 'd d~ > g z g' \
   --momenta data/pp_zjj_momenta.json \
-  --target-runtime 1.0 --batch-size 128 --precision 16
+  --target-runtime 1.0 --batch-size 128 --color-flow 1 --precision 16
 ```
 
 `pyamplicol benchmark` is a compatibility alias for `profile`.

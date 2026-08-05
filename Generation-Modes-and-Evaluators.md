@@ -115,7 +115,7 @@ is not needed to evaluate that artifact later.
 
 | Backend | Output | Portability and runtime |
 | --- | --- | --- |
-| `jit` | Direct SymJIT application | Default. JIT O2 storage can be portable; f64 execution is Symbolica-independent |
+| `jit` | Direct SymJIT application | Compiled O1/O2 state can be portable; prepared packs use exact O2; f64 execution is Symbolica-independent |
 | `cpp` | Generated and compiled C++ evaluator library | Target-specific executable payload; f64 runtime is Symbolica-independent |
 | `asm` | Symbolica assembly evaluator library | Target-specific executable payload; f64 runtime is Symbolica-independent |
 
@@ -130,12 +130,12 @@ compress = true
 ```
 
 Prepared JIT kernel bundles used by recurrence and eager always use O2 because
-that is the cross-architecture storage contract. Process-local compiled JIT O2
-artifacts are likewise marked `portable-64le` only when every execution leaf is
-authenticated as compatible O2 JIT state and no target-specific capability is
-present.
+that is their cross-architecture storage contract. Process-local compiled JIT
+O1 and O2 artifacts are marked `portable-64le` only when every execution leaf
+is authenticated as compatible O1/O2 JIT state and no target-specific
+capability is present.
 
-Explicit JIT O1 or O3 remains available for host-specific experiments:
+Explicit JIT O0 or O3 remains available for host-specific experiments:
 
 ```console
 pyamplicol generate --card qq_z6g_compiled_jit_o3.toml
@@ -297,7 +297,7 @@ check.
 | First built-in-SM artifact | Recurrence + JIT O2 (defaults) |
 | Raw JSON/UFO model without a prepared pack | Compiled mode, or prepare a pack first |
 | Reuse prepared kernels with process tables | Eager + the pack's backend |
-| Cross-architecture release-host movement | All-JIT O2 portable artifact |
+| Cross-architecture release-host movement | Compiled all-JIT O1/O2 artifact, or eager/recurrence with a prepared JIT O2 pack |
 | One-flow/helicity-sum LC runtime | `topology-replay` |
 | All-flow/single-helicity LC runtime | `all-flow-union` |
 | Host-specific performance experiment | Explicit compiled JIT O3, C++, ASM, or C++ `native_arch` |

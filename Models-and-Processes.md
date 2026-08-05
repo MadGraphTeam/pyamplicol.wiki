@@ -136,8 +136,9 @@ pyamplicol generate 'd d~ > z g g g' artifacts/ddbar_z3g_eager \
   --execution-mode eager
 ```
 
-Exact O2 JIT state is portable across supported 64-bit little-endian macOS and
-Linux hosts. C++/ASM and explicit O1/O3 JIT remain target-native. See
+Prepared JIT state uses the exact-O2 portability contract across supported
+64-bit little-endian macOS and Linux hosts. Process-local compiled JIT O1 and
+O2 are also portable; C++/ASM and explicit O0/O3 JIT remain target-native. See
 [Artifacts and Portability](Artifacts-and-Portability).
 
 ## Typed model API

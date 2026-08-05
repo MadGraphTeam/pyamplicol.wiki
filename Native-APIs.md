@@ -321,7 +321,7 @@ precision. See [Symbolica and Licensing](Symbolica-and-Licensing).
 | `rusticol-config: command not found` | Activate the same environment, set `RUSTICOL_CONFIG`, or use the supported checkout-local `.venv` workflow. |
 | `rusticol.h` / `rusticol.hpp` not found | Do not invoke the compiler without the flags emitted by `rusticol-config`. |
 | Empty `RUSTICOL_RUST_SOURCE` or `RUSTICOL_FORTRAN` | Verify `rusticol-config --rust-source` / `--fortran-source` in the active environment. |
-| Target incompatibility | Use a portable all-JIT O2 artifact, or regenerate a C++/ASM/O1/O3 artifact on the destination target. |
+| Target incompatibility | Use a portable JIT artifact (compiled O1/O2, or eager/recurrence from a prepared JIT O2 pack), or regenerate C++/ASM/O0/O3 on the destination target. |
 
 See [Troubleshooting](Troubleshooting) for a fuller decision tree.
 

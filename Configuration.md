@@ -208,11 +208,11 @@ create a prepared bundle.
 
 | Backend | Notes |
 | --- | --- |
-| `jit` | Default direct SymJIT application. Exact O2 JIT artifacts are portable on supported 64-bit little-endian hosts. |
+| `jit` | Default direct SymJIT application. Compiled O1/O2 artifacts are portable on supported 64-bit little-endian hosts; prepared packs use exact O2. |
 | `asm` | Target-native Symbolica assembly evaluator. |
 | `cpp` | Target-native generated C++ evaluator. |
 
-Explicit JIT O1/O3 and ASM/C++ artifacts remain target-native. See
+Explicit JIT O0/O3 and ASM/C++ artifacts remain target-native. See
 [Artifacts and Portability](Artifacts-and-Portability).
 
 ## Generation validation

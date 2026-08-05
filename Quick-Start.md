@@ -203,5 +203,5 @@ SDK discovery.
 - [Examples Gallery](Examples-Gallery) — choose another shipped card.
 - [Configuration](Configuration) — adapt a TOML card or use direct CLI overrides.
 - [Models and Processes](Models-and-Processes) — load your own JSON/UFO model.
-- [Artifacts and Portability](Artifacts-and-Portability) — understand schema-v3 artifacts and portable JIT O2.
+- [Artifacts and Portability](Artifacts-and-Portability) — understand schema-v3 artifacts, portable compiled JIT O1/O2, and prepared O2 packs.
 - [Profiling Campaigns](Profiling-Campaigns) — run reproducible multi-process measurements.

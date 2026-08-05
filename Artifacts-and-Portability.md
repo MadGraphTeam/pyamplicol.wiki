@@ -126,18 +126,20 @@ certification performed during generation.
 
 | Artifact/backend | Target metadata | Can move between supported x86-64 and arm64 hosts? |
 | --- | --- | --- |
-| All-JIT O2 process artifact | `portable-64le`, empty CPU-feature set | **Yes**, on supported 64-bit little-endian hosts. |
+| Compiled all-JIT O1 or O2 process artifact | `portable-64le`, empty CPU-feature set | **Yes**, on supported 64-bit little-endian hosts. |
+| Eager/recurrence process artifact using a prepared JIT O2 pack | `portable-64le`, empty CPU-feature set | **Yes**, on supported 64-bit little-endian hosts. |
 | Prepared JIT O2 model bundle | portable SymJIT storage-v3 | **Yes**, between supported x86-64 and arm64 hosts. |
-| JIT O1 or O3 process artifact | concrete target and CPU features | No; regenerate on the destination. |
-| C++ or ASM process artifact | concrete target and CPU features | No; requires exact compatible target/features. |
+| Compiled JIT O0 or O3 process artifact | concrete target, empty CPU-feature set | No; regenerate on the destination. |
+| C++ or ASM process artifact | concrete target; CPU features when native specialization is enabled | No; requires exact compatible target/features. |
 | C++ or ASM prepared bundle | target-native | No. |
 | Compiled model IR (`.json`) | architecture-independent | Yes; it contains no executable prepared backend. |
 
-For a portable all-JIT O2 artifact, Rusticol verifies that every executable
-leaf and nested selector path really is exact O2 SymJIT, that eager/recurrence
-prepared packs are portable JIT O2, and that no target-specific capability has
-leaked into the artifact. It then rebuilds executable code for the receiving
-CPU.
+For a portable compiled all-JIT artifact, Rusticol verifies that every
+executable leaf and nested selector path is O1 or O2 SymJIT. Eager and
+recurrence artifacts separately require a portable, exact-O2 prepared pack.
+In every case, a target-specific capability prevents the portable marker.
+Rusticol rebuilds executable code for the receiving CPU when the artifact is
+loaded.
 
 `portable-64le` is an executable portability claim, not a claim that benchmark
 results transfer between hosts. Profiling measurements and campaign currents
@@ -145,12 +147,13 @@ remain host/profile-specific.
 
 ## Why some JIT artifacts are still target-specific
 
-JIT O1/O3 may specialize code and metadata for the producing host. C++ and ASM
+JIT O0/O3 may specialize code and metadata for the producing host. C++ and ASM
 artifacts contain target-native libraries. Their manifest records a concrete
 triple and required CPU features, and loading fails before executable state is
 opened if the destination is incompatible.
 
-To maximize deployment portability, use the default JIT O2 path. To maximize a
+For compiled mode, O1 and the default O2 are both portable choices. Prepared
+eager/recurrence packs use the exact-O2 portability contract. To maximize a
 specific machine's process-local performance with explicit O3, plan to
 generate and deploy on a matching target.
 
@@ -239,7 +242,7 @@ pointer files between campaigns. See [Profiling Campaigns](Profiling-Campaigns).
 
 | Message or symptom | Meaning | Next step |
 | --- | --- | --- |
-| Target triple mismatch | Target-native artifact moved to a different architecture/OS. | Regenerate there or use all-JIT O2 portability. |
+| Target triple mismatch | Target-native artifact moved to a different architecture/OS. | Regenerate there or use a portable JIT artifact: compiled O1/O2, or eager/recurrence with a prepared O2 pack. |
 | Required CPU feature unavailable | Artifact was specialized beyond the destination CPU. | Regenerate with compatible settings. |
 | Old identity contract / runtime ABI | Artifact predates the current internal format. | Regenerate; there is no compatibility shim. |
 | Payload size/digest mismatch during explicit audit | Files changed or transfer was incomplete. | Restore from a trusted source or regenerate. |

@@ -182,9 +182,9 @@ See [Symbolica and Licensing](Symbolica-and-Licensing).
 
 Portability is authenticated from the complete executable content:
 
-- all-JIT O2 artifacts may use the `portable-64le` target and rebuild native
-  code on a supported receiving host;
-- JIT O1/O3, C++, ASM, and explicitly native-architecture payloads remain
+- compiled all-JIT O1/O2 artifacts may use the `portable-64le` target and
+  rebuild native code on a supported receiving host;
+- JIT O0/O3, C++, ASM, and explicitly native-architecture payloads remain
   target-specific;
 - prepared JIT O2 bundles are portable across supported x86-64 and AArch64
   release hosts;

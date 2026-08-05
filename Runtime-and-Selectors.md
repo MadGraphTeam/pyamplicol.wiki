@@ -216,11 +216,94 @@ selected_resolved = runtime.evaluate_resolved(
 )
 ```
 
-CLI selectors accept either a stable ID or a one-based advertised position;
-for example, `--color-flow 1` selects the first physical LC flow.
+`--helicity` accepts a stable helicity ID. `--color-flow` accepts either a
+stable flow ID or a one-based advertised position; for example,
+`--color-flow 1` selects the first physical LC flow.
 
 Color-flow selection is LC-only. NLC/full accept helicity selectors and reject
 color-flow selectors.
+
+## Stay on the generated LC layout's optimized workload
+
+LC artifacts retain the layout chosen during generation. Runtime selectors do
+not switch an artifact from one layout to the other. Inspect the complete
+artifact first; its process-execution table includes an `LC flow layout` row:
+
+```console
+pyamplicol inspect artifacts/my_process
+```
+
+Then invoke `Runtime.evaluate()` with the selector pattern that matches that
+layout:
+
+| Generated LC layout | Supply | Deliberately omit | Optimized total computed per point |
+| --- | --- | --- | --- |
+| `topology-replay` (non-union) | exactly one color-flow ID | helicity selector | selected flow, summed over all physical helicities |
+| `all-flow-union` | exactly one helicity ID | color-flow selector | selected helicity, summed over all physical flows |
+
+For the default `topology-replay` layout:
+
+```python
+flow = runtime.physics.color_flow_ids[0]
+
+single_flow_helicity_sum = runtime.evaluate(
+    momenta,
+    color_flows=(flow,),
+    precision=16,
+)
+```
+
+The equivalent CLI call uses one stable flow ID, or the one-based position
+shown by `inspect`:
+
+```console
+pyamplicol evaluate artifacts/my_process \
+  --process 'd d~ > g z g' \
+  --momenta data/point.json \
+  --precision 16 \
+  --no-resolved \
+  --color-flow 1
+```
+
+For an artifact generated with `lc_flow_layout = "all-flow-union"`:
+
+```python
+helicity = next(
+    item
+    for item in runtime.physics.helicities
+    if item.computed and not item.structural_zero
+)
+
+all_flows_single_helicity = runtime.evaluate(
+    momenta,
+    helicities=(helicity,),
+    precision=16,
+)
+```
+
+The CLI form uses the stable helicity ID printed by `inspect`:
+
+```console
+pyamplicol evaluate artifacts/my_union_process \
+  --process 'd d~ > g z g' \
+  --momenta data/point.json \
+  --precision 16 \
+  --no-resolved \
+  --helicity 'h:-1,+1,-1,+1,+1'
+```
+
+For a mixed batch, `color_flow_by_point=(...)` with no helicity selector is the
+per-point form of the topology-replay workload;
+`helicity_by_point=(...)` with no color-flow selector is the per-point form of
+the all-flow-union workload.
+
+Other selector combinations remain valid when the artifact has the required
+coverage, but they are not the workload for which that LC layout was generated
+and benchmarked. In particular, selecting both axes computes a narrower slice,
+while omitting the required selector asks for a broader sum. Use
+`Runtime.evaluate()` at `precision=16` for the optimized native total;
+`evaluate_resolved()` and higher precision are diagnostic/exact paths rather
+than that benchmarked execution unit.
 
 ## One selector per point
 

@@ -239,11 +239,12 @@ pyamplicol inspect artifacts/my_process
 rusticol-config --target
 ```
 
-All-JIT O2 process artifacts report `portable-64le` and can move between
-supported x86-64 and arm64 little-endian hosts. JIT O1/O3, C++, and ASM
-artifacts are target-specific and may require particular CPU features.
-Regenerate a target-specific artifact on the destination, or generate an
-all-JIT O2 artifact for portability. See [Artifacts and Portability](Artifacts-and-Portability).
+Compiled all-JIT O1/O2 process artifacts report `portable-64le` and can move
+between supported x86-64 and arm64 little-endian hosts. Prepared eager and
+recurrence artifacts use the exact-O2 portable pack contract. JIT O0/O3, C++,
+and ASM artifacts are target-specific and may require particular CPU features.
+Regenerate a target-specific artifact on the destination, or use a portable
+JIT configuration. See [Artifacts and Portability](Artifacts-and-Portability).
 
 ## Artifact loading or an explicit checksum audit fails
 

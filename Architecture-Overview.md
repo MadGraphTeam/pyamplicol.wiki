@@ -10,18 +10,22 @@ native ABI.
 
 This page describes stable public boundaries rather than internal module names.
 
-```mermaid
-flowchart LR
-    A["CLI or typed Python API"] --> B["Schema-v1 configuration"]
-    B --> C["Model IR and process expansion"]
-    C --> D["Generation: recurrence, compiled, or eager"]
-    D --> E["Schema-v3 process artifact"]
-    E --> F["Rusticol runtime"]
-    F --> G["Python"]
-    F --> H["C11"]
-    F --> I["C++17"]
-    F --> J["Fortran 2008"]
-    F --> K["Rust 2021"]
+```text
+CLI or typed Python API
+          │
+          ▼
+schema-v1 configuration → model IR and process expansion
+          │
+          ▼
+recurrence / compiled / eager generation
+          │
+          ▼
+schema-v3 process artifact → Rusticol runtime
+                                  ├── Python
+                                  ├── C11
+                                  ├── C++17
+                                  ├── Fortran 2008
+                                  └── Rust 2021
 ```
 
 ## User surfaces

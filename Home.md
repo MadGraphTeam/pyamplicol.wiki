@@ -60,13 +60,15 @@ above remains readable in logs and documentation.
 
 ## One artifact, several interfaces
 
-```mermaid
-flowchart LR
-    A["Model + process request"] --> B["Generated process artifact"]
-    B --> C["Python Runtime"]
-    B --> D["C / C++ / Fortran / Rust APIs"]
-    B --> E["Selectors and arbitrary precision"]
-    B --> F["Benchmarking and profiling"]
+```text
+model + process request
+          │
+          ▼
+generated process artifact
+          ├── Python Runtime
+          ├── C / C++ / Fortran / Rust APIs
+          ├── selectors and arbitrary precision
+          └── benchmarking and profiling
 ```
 
 Python evaluation uses the same runtime as the native interfaces:
